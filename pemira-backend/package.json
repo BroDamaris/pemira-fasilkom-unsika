@@ -1,0 +1,51 @@
+{
+	"name": "pemira-backend",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev --remote",
+		"start": "wrangler dev",
+		"test": "vitest",
+		"db:migrate": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/001_initial_schema.sql",
+		"db:seed": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/002_seed_superadmin.sql",
+		"db:indexes": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/003_add_npm_cross_validation_indexes.sql",
+		"db:mahasiswa": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/004_create_mahasiswa_table.sql",
+		"db:mahasiswa-seed": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/005_seed_mahasiswa_sample.sql",
+		"db:candidates": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/006_create_candidates_tables.sql",
+		"db:schedules": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/007_create_schedules_table.sql",
+		"db:otp": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/008_create_otp_table.sql",
+		"db:voting": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/010_create_votes_tables.sql",
+		"db:laporan": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/011_create_reports_table.sql",
+		"db:migrate-all": "npm run db:migrate && npm run db:seed && npm run db:indexes && npm run db:mahasiswa && npm run db:candidates && npm run db:schedules && npm run db:otp && npm run db:voting && npm run db:laporan",
+		"db:migrate-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/001_initial_schema.sql",
+		"db:seed-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/002_seed_superadmin.sql",
+		"db:indexes-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/003_add_npm_cross_validation_indexes.sql",
+		"db:mahasiswa-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/004_create_mahasiswa_table.sql",
+		"db:mahasiswa-seed-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/005_seed_mahasiswa_sample.sql",
+		"db:candidates-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/006_create_candidates_tables.sql",
+		"db:schedules-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/007_create_schedules_table.sql",
+		"db:otp-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/008_create_otp_table.sql",
+		"db:voting-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/010_create_votes_tables.sql",
+		"db:laporan-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/011_create_reports_table.sql",
+		"db:test-auto-update": "wrangler d1 execute pemira_fasilkom_unsika --remote --file=./migrations/010_test_auto_update_mahasiswa_status.sql",
+		"db:test-auto-update-local": "wrangler d1 execute pemira_fasilkom_unsika --local --file=./migrations/010_test_auto_update_mahasiswa_status.sql",
+		"db:setup-local": "npm run db:migrate-local && npm run db:seed-local && npm run db:indexes-local && npm run db:mahasiswa-local && npm run db:candidates-local && npm run db:schedules-local && npm run db:otp-local"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "^0.8.19",
+		"drizzle-kit": "^0.31.5",
+		"vitest": "~3.2.0",
+		"wrangler": "^4.42.0"
+	},
+	"dependencies": {
+		"@cloudflare/workers-types": "^4.20251004.0",
+		"bcryptjs": "^3.0.2",
+		"drizzle-orm": "^0.44.6",
+		"hono": "^4.9.10",
+		"jsonwebtoken": "^9.0.2",
+		"uuid": "^13.0.0",
+		"xlsx": "^0.18.5",
+		"zod": "^4.1.12"
+	}
+}

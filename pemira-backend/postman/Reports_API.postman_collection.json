@@ -1,0 +1,775 @@
+{
+	"info": {
+		"_postman_id": "reports-api-collection",
+		"name": "Reports API - Pemira Fasilkom UNSIKA",
+		"description": "Collection untuk testing Laporan Pelanggaran Pemira API\n\n**Features:**\n- Mahasiswa: Create, Read, Delete reports\n- Upload evidence files (images, videos, audio, documents)\n- Admin/Panwas: Manage all reports, update status, statistics\n\n**Authentication:**\n- Mahasiswa routes: Use `mahasiswa_token`\n- Admin routes: Use `panwas_token`",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login Mahasiswa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"mahasiswa_token\", jsonData.data.access_token);",
+									"    pm.collectionVariables.set(\"mahasiswa_id\", jsonData.data.mahasiswa.id);",
+									"    console.log(\"✅ Mahasiswa token saved\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"budi.santoso@student.unsika.ac.id\",\n    \"password\": \"Password123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/mahasiswa/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"mahasiswa",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login sebagai mahasiswa untuk mendapatkan access token"
+					},
+					"response": []
+				},
+				{
+					"name": "Login Panwas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"panwas_token\", jsonData.data.access_token);",
+									"    console.log(\"✅ Panwas token saved\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"panwas@fasilkom.unsika.ac.id\",\n    \"password\": \"Panwas123!\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Login sebagai panwas/admin untuk mendapatkan access token"
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints untuk mendapatkan access tokens"
+		},
+		{
+			"name": "Mahasiswa - Reports",
+			"item": [
+				{
+					"name": "Create Report with Evidence",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"report_id\", jsonData.data.id);",
+									"    console.log(\"✅ Report created with ID:\", jsonData.data.id);",
+									"    console.log(\"✅ Evidence files uploaded:\", jsonData.data.evidence_urls.length);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "whatsapp_number",
+									"value": "081234567890",
+									"type": "text"
+								},
+								{
+									"key": "incident_datetime",
+									"value": "2025-10-22T10:30:00Z",
+									"type": "text"
+								},
+								{
+									"key": "incident_location",
+									"value": "Gedung Fasilkom Lantai 3, Ruang Lab Komputer",
+									"type": "text"
+								},
+								{
+									"key": "violator_name",
+									"value": "Andi Wijaya",
+									"type": "text"
+								},
+								{
+									"key": "witnesses",
+									"value": "[\"Siti Nurhaliza\",\"Bambang Pamungkas\"]",
+									"description": "JSON array of witness names",
+									"type": "text"
+								},
+								{
+									"key": "chronology",
+									"value": "Pada tanggal 22 Oktober 2025 pukul 10:30 WIB, saya menyaksikan kejadian money politic di area kampus. Pelanggar terlihat membagikan amplop kepada beberapa mahasiswa dengan imbalan suara. Kejadian ini berlangsung selama kurang lebih 15 menit dan disaksikan oleh beberapa mahasiswa lainnya.",
+									"type": "text"
+								},
+								{
+									"key": "declaration_confirmed",
+									"value": "true",
+									"type": "text"
+								},
+								{
+									"key": "evidence_files",
+									"description": "Select 1-5 evidence files (images/videos/audio/documents)",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "evidence_files",
+									"description": "Optional: Add more files",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/reports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports"
+							]
+						},
+						"description": "Create violation report with evidence files in one request\n\n**Form Fields:**\n- `whatsapp_number`: 10-15 digits\n- `incident_datetime`: ISO 8601 format (YYYY-MM-DDTHH:mm:ssZ)\n- `incident_location`: min 3 characters\n- `violator_name`: optional\n- `witnesses`: JSON array of strings (optional)\n- `chronology`: min 20 characters\n- `declaration_confirmed`: must be \"true\"\n- `evidence_files`: 1-5 files (images/videos/audio/docs)\n\n**Supported File Types:**\n- Images: JPG, PNG, WEBP, GIF (max 10MB)\n- Videos: MP4, WEBM, OGG, MOV, AVI (max 50MB)\n- Audio: MP3, WAV, OGG, AAC, M4A (max 50MB)\n- Documents: PDF, DOC, DOCX, XLS, XLSX, TXT (max 10MB)\n\n**How to add multiple files:**\n1. Select first file in `evidence_files` field\n2. Add duplicate `evidence_files` key for more files\n3. Maximum 5 files recommended"
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Reports",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports?page=1&limit=10&status=pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "pending",
+									"description": "pending | in_review | resolved | rejected"
+								}
+							]
+						},
+						"description": "Get all reports created by logged-in mahasiswa\n\n**Query params:**\n- `page`: default 1\n- `limit`: default 10, max 100\n- `status`: filter by status (optional)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Report by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports/{{report_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"{{report_id}}"
+							]
+						},
+						"description": "Get report detail by ID\n\nMahasiswa can only view their own reports"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete My Report",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports/{{report_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"{{report_id}}"
+							]
+						},
+						"description": "Delete own report\n\n**Restrictions:**\n- Mahasiswa can only delete reports with status 'pending'\n- Cannot delete if already in_review, resolved, or rejected"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints untuk mahasiswa mengelola laporan pelanggaran"
+		},
+		{
+			"name": "Admin/Panwas - Reports",
+			"item": [
+				{
+					"name": "Get All Reports (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{panwas_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports/admin/all?page=1&limit=10&status=pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"admin",
+								"all"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "pending",
+									"description": "pending | in_review | resolved | rejected"
+								}
+							]
+						},
+						"description": "Get all reports from all mahasiswa\n\n**Access:** Panwas, Superadmin\n\n**Query params:**\n- `page`: default 1\n- `limit`: default 10, max 100\n- `status`: filter by status (optional)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Report by ID (Admin)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{panwas_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports/{{report_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"{{report_id}}"
+							]
+						},
+						"description": "Get report detail by ID\n\n**Access:** Panwas, Superadmin (can view all reports)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Report Statistics",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{panwas_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports/admin/statistics",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"admin",
+								"statistics"
+							]
+						},
+						"description": "Get report statistics\n\n**Access:** Panwas, Superadmin\n\n**Returns:**\n- total: all reports\n- pending: waiting for review\n- in_review: being investigated\n- resolved: completed\n- rejected: invalid reports"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Report Status",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{panwas_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"in_review\",\n    \"admin_notes\": \"Laporan sedang dalam proses investigasi oleh tim panwas. Saksi-saksi akan dihubungi untuk klarifikasi.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/reports/admin/{{report_id}}/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"admin",
+								"{{report_id}}",
+								"status"
+							]
+						},
+						"description": "Update report status and add admin notes\n\n**Access:** Panwas, Superadmin\n\n**Status values:**\n- `pending`: initial status\n- `in_review`: being investigated\n- `resolved`: completed\n- `rejected`: invalid report\n\n**Fields:**\n- `status`: required, one of the values above\n- `admin_notes`: optional, min 10 characters if provided"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Report (Panwas)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{panwas_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports/admin/{{report_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"admin",
+								"{{report_id}}"
+							]
+						},
+						"description": "Delete any report\n\n**Access:** Panwas, Superadmin\n\nPanwas can delete reports with any status (no restrictions)"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints untuk admin/panwas mengelola semua laporan"
+		},
+		{
+			"name": "Test Cases",
+			"item": [
+				{
+					"name": "Create Report - Invalid WhatsApp",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "whatsapp_number",
+									"value": "123",
+									"description": "Too short - should be 10-15 digits",
+									"type": "text"
+								},
+								{
+									"key": "incident_datetime",
+									"value": "2025-10-22T10:30:00Z",
+									"type": "text"
+								},
+								{
+									"key": "incident_location",
+									"value": "Gedung Fasilkom",
+									"type": "text"
+								},
+								{
+									"key": "chronology",
+									"value": "Test chronology yang cukup panjang untuk memenuhi minimum 20 karakter",
+									"type": "text"
+								},
+								{
+									"key": "declaration_confirmed",
+									"value": "true",
+									"type": "text"
+								},
+								{
+									"key": "evidence_files",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/reports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports"
+							]
+						},
+						"description": "Expected: 400 Bad Request\n\nWhatsApp number harus 10-15 digit"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Report - No Evidence",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "whatsapp_number",
+									"value": "081234567890",
+									"type": "text"
+								},
+								{
+									"key": "incident_datetime",
+									"value": "2025-10-22T10:30:00Z",
+									"type": "text"
+								},
+								{
+									"key": "incident_location",
+									"value": "Gedung Fasilkom",
+									"type": "text"
+								},
+								{
+									"key": "chronology",
+									"value": "Test chronology yang cukup panjang untuk memenuhi minimum 20 karakter",
+									"type": "text"
+								},
+								{
+									"key": "declaration_confirmed",
+									"value": "true",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/reports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports"
+							]
+						},
+						"description": "Expected: 400 Bad Request\n\nEvidence files minimal 1 file harus diupload"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Report - Declaration Not Confirmed",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "whatsapp_number",
+									"value": "081234567890",
+									"type": "text"
+								},
+								{
+									"key": "incident_datetime",
+									"value": "2025-10-22T10:30:00Z",
+									"type": "text"
+								},
+								{
+									"key": "incident_location",
+									"value": "Gedung Fasilkom",
+									"type": "text"
+								},
+								{
+									"key": "chronology",
+									"value": "Test chronology yang cukup panjang untuk memenuhi minimum 20 karakter",
+									"type": "text"
+								},
+								{
+									"key": "declaration_confirmed",
+									"value": "false",
+									"type": "text"
+								},
+								{
+									"key": "evidence_files",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/reports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports"
+							]
+						},
+						"description": "Expected: 400 Bad Request\n\ndeclaration_confirmed harus true"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Report - Wrong Owner",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{mahasiswa_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/reports/wrong-report-id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"reports",
+								"wrong-report-id"
+							]
+						},
+						"description": "Expected: 404 Not Found\n\nMahasiswa tidak bisa delete report milik orang lain"
+					},
+					"response": []
+				}
+			],
+			"description": "Test cases untuk validasi error handling"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8787",
+			"type": "string"
+		},
+		{
+			"key": "mahasiswa_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "panwas_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "report_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "evidence_urls",
+			"value": "[]",
+			"type": "string"
+		},
+		{
+			"key": "mahasiswa_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
